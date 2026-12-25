@@ -9,7 +9,8 @@ on:
 jobs:
   test:
     name: Test (Unix)
-    runs-on: ${{ matrix.os }}
+    # Office ARC is opt-in and only runs trusted main pushes; PRs stay hosted.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GINSYS_USE_ARC == 'true' && 'autops-kube-ginsys' || matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false  # Don't cancel other jobs if one fails
@@ -140,7 +141,8 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    # Office ARC is opt-in and only runs trusted main pushes; PRs stay hosted.
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GINSYS_USE_ARC == 'true' && 'autops-kube-ginsys' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
     - name: Check out code
@@ -166,7 +168,8 @@ jobs:
 
   security:
     name: Security Scan
-    runs-on: ubuntu-latest
+    # Office ARC is opt-in and only runs trusted main pushes; PRs stay hosted.
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GINSYS_USE_ARC == 'true' && 'autops-kube-ginsys' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
     - name: Check out code
@@ -198,7 +201,8 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    # Office ARC is opt-in and only runs trusted main pushes; PRs stay hosted.
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GINSYS_USE_ARC == 'true' && 'autops-kube-ginsys' || 'ubuntu-latest' }}
     timeout-minutes: 10
     needs: [test, lint, security]  # Note: test-windows is not required for build to proceed
     steps:
